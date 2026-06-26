@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MLBB PH Esports — The Arena</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:    #F5A623;
+      --blue:    #00BFFF;
+      --crimson: #E8192C;
+      --dark:    #080B14;
+      --panel:   #0D1221;
+      --card:    #111827;
+      --muted:   #1E2A3A;
+      --text:    #C8D8E8;
+      --white:   #FFFFFF;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(8,11,20,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,191,255,0.15);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 3px;
+      color: var(--white);
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      color: var(--text); text-decoration: none;
+      font-weight: 600; font-size: 0.9rem;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--blue); }
+    .nav-cta {
+      padding: 8px 20px;
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700; font-size: 0.85rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      background: transparent; cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--dark); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      padding-top: 64px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(0,120,255,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 70%, rgba(232,25,44,0.08) 0%, transparent 60%),
+        linear-gradient(180deg, #080B14 0%, #0A0F1E 100%);
+    }
+    /* animated grid lines */
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,191,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,191,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridPulse 8s ease-in-out infinite;
+    }
+    @keyframes gridPulse {
+      0%,100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+    /* corner accents */
+    .hero::before, .hero::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+    .hero::before {
+      top: -100px; left: -100px;
+      background: rgba(0,100,255,0.15);
+      animation: floatA 6s ease-in-out infinite;
+    }
+    .hero::after {
+      bottom: -100px; right: -100px;
+      background: rgba(232,25,44,0.10);
+      animation: floatB 8s ease-in-out infinite;
+    }
+    @keyframes floatA { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,20px)} }
+    @keyframes floatB { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,-30px)} }
+
+    .hero-content { position: relative; z-index: 2; max-width: 860px; padding: 0 24px; }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 4px;
+      text-transform: uppercase; color: var(--blue);
+      margin-bottom: 20px;
+    }
+    .hero-eyebrow::before, .hero-eyebrow::after {
+      content: ''; display: block; width: 32px; height: 1px; background: var(--blue);
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 10vw, 9rem);
+      line-height: 0.9;
+      color: var(--white);
+      letter-spacing: 4px;
+      text-shadow: 0 0 80px rgba(0,191,255,0.3);
+    }
+    .hero h1 .accent { color: var(--gold); }
+    .hero h1 .line2 {
+      display: block;
+      -webkit-text-stroke: 1.5px rgba(255,255,255,0.25);
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin-top: 24px;
+      font-size: 1.1rem; font-weight: 400;
+      color: rgba(200,216,232,0.7);
+      max-width: 480px; margin-left: auto; margin-right: auto;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .hero-actions {
+      display: flex; gap: 16px; justify-content: center;
+      margin-top: 40px; flex-wrap: wrap;
+    }
+    .btn-primary {
+      padding: 14px 36px;
+      background: var(--crimson);
+      color: var(--white);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700; font-size: 0.95rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      border: none; cursor: pointer;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: filter 0.2s;
+    }
+    .btn-primary:hover { filter: brightness(1.2); }
+    .btn-secondary {
+      padding: 14px 36px;
+      background: transparent;
+      color: var(--white);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700; font-size: 0.95rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      border: 1.5px solid rgba(255,255,255,0.25); cursor: pointer;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+
+    .hero-stats {
+      display: flex; gap: 48px; justify-content: center;
+      margin-top: 60px; position: relative; z-index: 2;
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem; color: var(--white);
+      line-height: 1;
+    }
+    .stat-num span { color: var(--gold); }
+    .stat-label {
+      font-size: 0.7rem; letter-spacing: 2px;
+      text-transform: uppercase; color: rgba(200,216,232,0.5);
+    }
+    .stat-divider { width: 1px; background: rgba(255,255,255,0.1); }
+
+    .scroll-hint {
+      position: absolute; bottom: 32px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center;
+      gap: 8px; color: rgba(200,216,232,0.3);
+      font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase;
+    }
+    .scroll-hint::after {
+      content: '';
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, rgba(0,191,255,0.5), transparent);
+      animation: scrollLine 1.5s ease-in-out infinite;
+    }
+    @keyframes scrollLine { 0%,100%{opacity:0;transform:scaleY(0.5) translateY(0)} 50%{opacity:1;transform:scaleY(1) translateY(4px)} }
+
+    /* ── SECTIONS SHARED ── */
+    section { padding: 100px 40px; }
+    .section-tag {
+      display: inline-block;
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 4px; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      color: var(--white); letter-spacing: 2px;
+      line-height: 1;
+    }
+    .section-title .accent { color: var(--gold); }
+
+    /* ── PLAYERS ── */
+    #players { background: var(--panel); }
+    .players-header { text-align: center; margin-bottom: 64px; }
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    .player-card {
+      background: var(--card);
+      border: 1px solid rgba(0,191,255,0.08);
+      position: relative; overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+      cursor: pointer;
+    }
+    .player-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--crimson), var(--gold));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .player-card:hover { transform: translateY(-6px); border-color: rgba(0,191,255,0.25); }
+    .player-card:hover::before { transform: scaleX(1); }
+
+    .player-avatar {
+      width: 100%; height: 220px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6rem; position: relative;
+      overflow: hidden;
+    }
+    /* gradient overlay behind emoji */
+    .player-avatar::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 50%, var(--card) 100%);
+    }
+
+    .player-body { padding: 20px 24px 24px; }
+    .player-team {
+      font-size: 0.65rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .player-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem; color: var(--white);
+      letter-spacing: 1px; line-height: 1;
+    }
+    .player-real { font-size: 0.8rem; color: rgba(200,216,232,0.45); margin-top: 2px; }
+    .player-role {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 12px;
+      background: rgba(0,191,255,0.1);
+      border: 1px solid rgba(0,191,255,0.2);
+      font-size: 0.7rem; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--blue);
+    }
+    .player-stats {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px; margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .ps { text-align: center; }
+    .ps-val {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem; color: var(--white);
+    }
+    .ps-key {
+      font-size: 0.6rem; letter-spacing: 1.5px;
+      text-transform: uppercase; color: rgba(200,216,232,0.4);
+    }
+
+    /* ── TEAMS ── */
+    #teams { background: var(--dark); }
+    .teams-inner { max-width: 1200px; margin: 0 auto; }
+    .teams-header { margin-bottom: 56px; }
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .team-row {
+      display: flex; align-items: center; gap: 20px;
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-left: 3px solid var(--crimson);
+      transition: border-left-color 0.2s, background 0.2s;
+    }
+    .team-row:nth-child(2) { border-left-color: var(--gold); }
+    .team-row:nth-child(3) { border-left-color: var(--blue); }
+    .team-row:nth-child(4) { border-left-color: #9B59B6; }
+    .team-row:hover { background: rgba(255,255,255,0.03); }
+    .team-icon { font-size: 2.5rem; flex-shrink: 0; }
+    .team-info { flex: 1; }
+    .team-tag {
+      font-size: 0.65rem; letter-spacing: 3px;
+      text-transform: uppercase; color: rgba(200,216,232,0.4);
+    }
+    .team-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem; color: var(--white);
+      letter-spacing: 1px;
+    }
+    .team-trophy { font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+    .team-rank {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      color: rgba(255,255,255,0.08);
+    }
+
+    /* ── TOURNAMENT ── */
+    #tournament { background: var(--panel); }
+    .tournament-inner { max-width: 1100px; margin: 0 auto; }
+    .tournament-header { text-align: center; margin-bottom: 64px; }
+    .timeline {
+      position: relative;
+      padding-left: 48px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 16px; top: 8px; bottom: 8px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--crimson), var(--gold), var(--blue), transparent);
+    }
+    .t-event {
+      position: relative; margin-bottom: 40px;
+      padding: 28px 28px 28px 32px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .t-event::before {
+      content: '';
+      position: absolute; left: -39px; top: 32px;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid var(--dark);
+      box-shadow: 0 0 12px var(--gold);
+    }
+    .t-date {
+      font-size: 0.65rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .t-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem; color: var(--white); letter-spacing: 1px;
+    }
+    .t-meta { font-size: 0.85rem; color: rgba(200,216,232,0.5); margin-top: 4px; }
+    .t-badge {
+      display: inline-block; margin-top: 12px;
+      padding: 4px 14px;
+      background: rgba(232,25,44,0.15);
+      border: 1px solid rgba(232,25,44,0.3);
+      color: var(--crimson);
+      font-size: 0.7rem; letter-spacing: 2px;
+      text-transform: uppercase; font-weight: 700;
+    }
+    .t-badge.upcoming {
+      background: rgba(0,191,255,0.1);
+      border-color: rgba(0,191,255,0.25);
+      color: var(--blue);
+    }
+
+    /* ── NEWS ── */
+    #news { background: var(--dark); }
+    .news-inner { max-width: 1200px; margin: 0 auto; }
+    .news-header { margin-bottom: 56px; }
+    .news-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 768px) {
+      .news-grid { grid-template-columns: 1fr; }
+    }
+    .news-main {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.05);
+      overflow: hidden;
+    }
+    .news-banner {
+      width: 100%; height: 240px;
+      background: linear-gradient(135deg, #0D1B3E 0%, #1A0520 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .news-banner::after {
+      content: 'FEATURED';
+      position: absolute; top: 16px; left: 16px;
+      font-size: 0.65rem; letter-spacing: 3px;
+      background: var(--crimson); color: white;
+      padding: 4px 10px; font-weight: 700;
+    }
+    .news-body { padding: 28px; }
+    .news-cat {
+      font-size: 0.65rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .news-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem; color: var(--white);
+      letter-spacing: 1px; line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .news-excerpt { font-size: 0.9rem; color: rgba(200,216,232,0.55); font-family: 'Inter', sans-serif; }
+    .news-meta { margin-top: 20px; font-size: 0.75rem; color: rgba(200,216,232,0.35); }
+
+    .news-side { display: flex; flex-direction: column; gap: 16px; }
+    .news-small {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.05);
+      padding: 20px;
+      display: flex; gap: 16px;
+      transition: border-color 0.2s;
+      cursor: pointer;
+    }
+    .news-small:hover { border-color: rgba(0,191,255,0.2); }
+    .news-small-icon { font-size: 2rem; flex-shrink: 0; }
+    .news-small-cat {
+      font-size: 0.6rem; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--blue); margin-bottom: 4px;
+    }
+    .news-small-title { font-weight: 700; font-size: 0.9rem; color: var(--white); line-height: 1.3; }
+    .news-small-date { font-size: 0.75rem; color: rgba(200,216,232,0.35); margin-top: 6px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #050810;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 60px 40px 40px;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+    }
+    @media (max-width: 768px) {
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem; letter-spacing: 3px;
+      color: var(--white); margin-bottom: 12px;
+    }
+    .footer-logo span { color: var(--gold); }
+    .footer-desc {
+      font-size: 0.85rem; font-family: 'Inter', sans-serif;
+      color: rgba(200,216,232,0.4); line-height: 1.7;
+    }
+    .footer-col h4 {
+      font-size: 0.7rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--white);
+      margin-bottom: 16px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a {
+      font-size: 0.85rem; color: rgba(200,216,232,0.4);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--blue); }
+    .footer-bottom {
+      max-width: 1200px; margin: 48px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+      font-size: 0.75rem; color: rgba(200,216,232,0.25);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      section { padding: 70px 20px; }
+      .hero-stats { gap: 24px; }
+      .stat-num { font-size: 2rem; }
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-content > * {
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero-eyebrow { animation-delay: 0.1s; }
+    .hero h1      { animation-delay: 0.25s; }
+    .hero-sub     { animation-delay: 0.4s; }
+    .hero-actions { animation-delay: 0.55s; }
+    .hero-stats   { animation-delay: 0.7s; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo">THE<span>ARENA</span></div>
+  <ul class="nav-links">
+    <li><a href="#players">Players</a></li>
+    <li><a href="#teams">Teams</a></li>
+    <li><a href="#tournament">Tournaments</a></li>
+    <li><a href="#news">News</a></li>
+  </ul>
+  <button class="nav-cta">Watch Live</button>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Mobile Legends Bang Bang PH</div>
+    <h1>PRIDE OF<br><span class="line2">THE NATION</span><br><span class="accent">GLORY</span></h1>
+    <p class="hero-sub">The home of Philippine Mobile Legends esports — celebrating the legends who carry our flag to the world stage.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">Meet the Pros</button>
+      <button class="btn-secondary">View Schedule</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">3<span>×</span></div>
+      <div class="stat-label">World Champions</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num">12<span>+</span></div>
+      <div class="stat-label">Pro Teams</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num">50<span>M+</span></div>
+      <div class="stat-label">PH Players</div>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- ── PLAYERS ── -->
+<section id="players">
+  <div class="players-header">
+    <div class="section-tag">The Legends</div>
+    <h2 class="section-title">FAMOUS <span class="accent">PRO PLAYERS</span></h2>
+  </div>
+  <div class="players-grid">
+
+    <!-- KarlTzy -->
+    <div class="player-card">
+      <img src="img/goat.webp" alt="">
+      <div class="player-body">
+        <div class="player-team">BLACKLIST INTERNATIONAL</div>
+        <div class="player-name">KarlTzy</div>
+        <div class="player-real">Karl Gabriel Nepomuceno</div>
+        <div class="player-role">Midlaner · Mage</div>
+        <div class="player-stats">
+          <div class="ps"><div class="ps-val">2×</div><div class="ps-key">M-Series</div></div>
+          <div class="ps"><div class="ps-val">MVP</div><div class="ps-key">M3 2021</div></div>
+          <div class="ps"><div class="ps-val">🏅</div><div class="ps-key">SEA Games</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Oheb -->
+    <div class="player-card">
+      <img src="img/goat3.webp" alt="">
+      <div class="player-body">
+        <div class="player-team">SMART OMEGA / NXP EVOS</div>
+        <div class="player-name">Oheb</div>
+        <div class="player-real">Stephen Vondric Oh</div>
+        <div class="player-role">Gold Laner · Marksman</div>
+        <div class="player-stats">
+          <div class="ps"><div class="ps-val">M3</div><div class="ps-key">Winner</div></div>
+          <div class="ps"><div class="ps-val">Top</div><div class="ps-key">Gold Lane</div></div>
+          <div class="ps"><div class="ps-val">🏆</div><div class="ps-key">MPL PH</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hadji -->
+    <div class="player-card">
+      <img src="img/goat4.webp" alt="">
+      <div class="player-body">
+        <div class="player-team">BLACKLIST INTERNATIONAL</div>
+        <div class="player-name">Hadji</div>
+        <div class="player-real">Henry Daez Jr.</div>
+        <div class="player-role">Roamer · Support</div>
+        <div class="player-stats">
+          <div class="ps"><div class="ps-val">2×</div><div class="ps-key">M-Series</div></div>
+          <div class="ps"><div class="ps-val">ICON</div><div class="ps-key">Roamer</div></div>
+          <div class="ps"><div class="ps-val">🛡️</div><div class="ps-key">MPL PH</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edward -->
+    <div class="player-card">
+      <img src="img/goat5.webp" alt="">
+      <div class="player-body">
+        <div class="player-team">TEAM LIQUID PH / ECHO</div>
+        <div class="player-name">Edward</div>
+        <div class="player-real">Edward Jay Daag</div>
+        <div class="player-role">Exp Laner · Fighter</div>
+        <div class="player-stats">
+          <div class="ps"><div class="ps-val">M5</div><div class="ps-key">Top 4</div></div>
+          <div class="ps"><div class="ps-val">KDA</div><div class="ps-key">Elite</div></div>
+          <div class="ps"><div class="ps-val">💪</div><div class="ps-key">MPL PH</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wise -->
+    <div class="player-card">
+      <img src="img/goat6.webp" alt="">
+      <div class="player-body">
+        <div class="player-team">ECHO ESPORTS</div>
+        <div class="player-name">Wise</div>
+        <div class="player-real">Jessie Lim</div>
+        <div class="player-role">Jungler · Assassin</div>
+        <div class="player-stats">
+          <div class="ps"><div class="ps-val">M5</div><div class="ps-key">Finalist</div></div>
+          <div class="ps"><div class="ps-val">TOP</div><div class="ps-key">Jungler</div></div>
+          <div class="ps"><div class="ps-val">🔥</div><div class="ps-key">MPL PH</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULL CREDIT -->
+    <div class="player-card">
+     <img src="img/goat7.webp">
+      <div class="player-body">
+        <div class="player-team">Team Liquid PH / NEXT PLAY EVOS</div>
+        <div class="player-name">Sanford</div>
+        <div class="player-real">Sanford Vinuya</div>
+        <div class="player-role">Exp Laner</div>
+        <div class="player-stats">
+          <div class="ps"><div class="ps-val">M4</div><div class="ps-key">Winner</div></div>
+          <div class="ps"><div class="ps-val">GOAT</div><div class="ps-key">Status</div></div>
+          <div class="ps"><div class="ps-val">🌏</div><div class="ps-key">SEA Games</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── TEAMS ── -->
+<section id="teams">
+  <div class="teams-inner">
+    <div class="teams-header">
+      <div class="section-tag">MPL PH Rosters</div>
+      <h2 class="section-title">ELITE <span class="accent">TEAMS</span></h2>
+    </div>
+    <div class="teams-grid">
+
+      <div class="team-row">
+        <img src="img/team.webp" alt="">
+        <div class="team-info">
+          <div class="team-tag">BIG THREE</div>
+          <div class="team-name">Blacklist International</div>
+          <div class="team-trophy">🏆 M2 & M3 World Champions · ECHO Rival</div>
+        </div>
+        <div class="team-rank">#1</div>
+      </div>
+
+      <div class="team-row">
+        <img src="img/tlph.webp" alt="">
+        <div class="team-info">
+          <div class="team-tag">ICONIC SQUAD</div>
+          <div class="team-name">Echo Esports</div>
+          <div class="team-trophy">🏆 M5 Finalists · MPL PH Champions</div>
+        </div>
+        <div class="team-rank">#2</div>
+      </div>
+
+      <div class="team-row">
+        <img src="img/omega.webp" alt="">
+        <div class="team-info">
+          <div class="team-tag">VETERAN SQUAD</div>
+          <div class="team-name">Smart Omega</div>
+          <div class="team-trophy">🥈 M3 Champions · Multiple MPL Wins</div>
+        </div>
+        <div class="team-rank">#3</div>
+      </div>
+
+      <div class="team-row">
+       <img src="img/rsg.webp" alt="">
+        <div class="team-info">
+          <div class="team-tag">RISING FORCE</div>
+          <div class="team-name">RSG Philippines</div>
+          <div class="team-trophy">🏅 MPL PH Playoff Regulars</div>
+        </div>
+        <div class="team-rank">#4</div>
+      </div>
+
+      <div class="team-row">
+        <img src="img/evos.webp" alt="">
+        <div class="team-info">
+          <div class="team-tag">STREAMER SQUAD</div>
+          <div class="team-name">Nexplay EVOS</div>
+          <div class="team-trophy">🏅 Consistent Playoff Contenders</div>
+        </div>
+        <div class="team-rank">#5</div>
+      </div>
+
+      <div class="team-row">
+        <img src="img/tnc.webp" alt="">
+        <div class="team-info">
+          <div class="team-tag">DARK HORSE</div>
+          <div class="team-name">TNC Pro Team</div>
+          <div class="team-trophy">⚔️ Developmental Powerhouse</div>
+        </div>
+        <div class="team-rank">#6</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── TOURNAMENT ── -->
+<section id="tournament">
+  <div class="tournament-inner">
+    <div class="tournament-header">
+      <div class="section-tag">Road to Glory</div>
+      <h2 class="section-title">TOURNAMENT <span class="accent">CALENDAR</span></h2>
+    </div>
+    <div class="timeline">
+
+      <div class="t-event">
+        <div class="t-date">Jan – Mar 2025</div>
+        <div class="t-name">MPL PH Season 15</div>
+        <div class="t-meta">Regular Season · Manila, Philippines · ₱10M Prize Pool</div>
+        <span class="t-badge">Completed</span>
+      </div>
+
+      <div class="t-event">
+        <div class="t-date">April – May 2025</div>
+        <div class="t-name">MPL PH S15 Playoffs</div>
+        <div class="t-meta">Best of 5 · Araneta Coliseum, QC · Live Audience</div>
+        <span class="t-badge">Completed</span>
+      </div>
+
+      <div class="t-event">
+        <div class="t-date">June 2025</div>
+        <div class="t-name">MSC 2025 — Mid-Season Cup</div>
+        <div class="t-meta">International · SEA Regional Qualifier · PH Representative TBD</div>
+        <span class="t-badge upcoming">Upcoming</span>
+      </div>
+
+      <div class="t-event">
+        <div class="t-date">July – Sept 2025</div>
+        <div class="t-name">MPL PH Season 16</div>
+        <div class="t-meta">Regular Season · Online + LAN Finals · ₱12M Prize Pool</div>
+        <span class="t-badge upcoming">Upcoming</span>
+      </div>
+
+      <div class="t-event">
+        <div class="t-date">Nov – Dec 2025</div>
+        <div class="t-name">M6 World Championship</div>
+        <div class="t-meta">International · 16 Teams · Biggest MLBB Event of the Year</div>
+        <span class="t-badge upcoming">Upcoming</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── NEWS ── -->
+<section id="news">
+  <div class="news-inner">
+    <div class="news-header">
+      <div class="section-tag">Latest</div>
+      <h2 class="section-title">ARENA <span class="accent">NEWS</span></h2>
+    </div>
+    <div class="news-grid">
+
+      <div class="news-main">
+        <img src="img/goat tlph.webp">
+        <div class="news-body">
+          <div class="news-cat">Feature</div>
+          <div class="news-title">Philippines: The Undeniable Capital of Mobile Legends Esports</div>
+          <p class="news-excerpt">Team Liquid PH (TLPH) has achieved significant success in the Mobile Legends: Bang Bang esports scene. They won the MPL PH Season 16 championship by defeating Aurora Gaming 4-0, marking a significant achievement in the league. Recently, they also secured their third consecutive win in the MPL PH Season 17, further solidifying their status as champions. TLPH's recent victories highlight their dominance in the competitive scene, with a strong focus on team dynamics and strategic gameplay.</p>
+          <div class="news-meta">The Arena Staff · June 2025</div>
+        </div>
+      </div>
+
+      <div class="news-side">
+        <div class="news-small">
+          <div class="news-small-icon">⚡</div>
+          <div>
+            <div class="news-small-cat">Roster Move</div>
+            <div class="news-small-title">KarlTzy signs new contract extension with Blacklist International</div>
+            <div class="news-small-date">June 10, 2025</div>
+          </div>
+        </div>
+        <div class="news-small">
+          <div class="news-small-icon">🎯</div>
+          <div>
+            <div class="news-small-cat">MSC 2025</div>
+            <div class="news-small-title">PH representative secures slot at Mid-Season Cup after dominant run</div>
+            <div class="news-small-date">June 5, 2025</div>
+          </div>
+        </div>
+        <div class="news-small">
+          <div class="news-small-icon">📊</div>
+          <div>
+            <div class="news-small-cat">Stats</div>
+            <div class="news-small-title">MPL PH Season 15: Record-breaking viewership hits 2.4M peak</div>
+            <div class="news-small-date">May 28, 2025</div>
+          </div>
+        </div>
+        <div class="news-small">
+          <div class="news-small-icon">🌏</div>
+          <div>
+            <div class="news-small-cat">SEA Games</div>
+            <div class="news-small-title">PH MLBB squad begins training camp ahead of SEA Games qualifier</div>
+            <div class="news-small-date">May 20, 2025</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">THE<span>ARENA</span></div>
+      <p class="footer-desc">Your premier source for Philippine Mobile Legends esports coverage — players, teams, tournaments, and everything in between.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Scene</h4>
+      <ul>
+        <li><a href="#">Pro Players</a></li>
+        <li><a href="#">MPL PH Teams</a></li>
+        <li><a href="#">Tournament Results</a></li>
+        <li><a href="#">World Stage</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Community</h4>
+      <ul>
+        <li><a href="#">Discord Server</a></li>
+        <li><a href="#">Facebook Group</a></li>
+        <li><a href="#">Reddit</a></li>
+        <li><a href="#">Twitter / X</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>More</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Submit Tips</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 The Arena PH.</span>
+    <span>Created by: Zeus Coguihan</span>
+  </div>
+</footer>
+
+</body>
+</html>
